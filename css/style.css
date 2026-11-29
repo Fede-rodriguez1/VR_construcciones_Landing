@@ -1340,8 +1340,35 @@ ul, ol {
   text-transform: uppercase;
   padding: 1rem 2rem;
   border-radius: 100px;
-  transition: all var(--duration-fast) var(--ease-out);
+  transition: color 0.25s var(--ease-out),
+              border-color 0.25s var(--ease-out);
   white-space: nowrap;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Hover fill: a layer of the hover color sweeps in from left to right */
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background-color: var(--btn-fill, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* On hover the text changes color once the fill has started covering it */
+.btn:hover,
+.btn:focus-visible {
+  transition-delay: 0.12s;
 }
 
 .btn--primary {
@@ -1350,8 +1377,11 @@ ul, ol {
   border: 1px solid var(--color-text);
 }
 
+.btn--primary {
+  --btn-fill: var(--color-brand);
+}
+
 .btn--primary:hover {
-  background-color: var(--color-brand);
   border-color: var(--color-brand);
 }
 
@@ -1361,8 +1391,11 @@ ul, ol {
   border: 1px solid var(--color-border);
 }
 
+.btn--secondary {
+  --btn-fill: var(--color-text);
+}
+
 .btn--secondary:hover {
-  background-color: var(--color-text);
   color: var(--color-bg);
   border-color: var(--color-text);
 }
@@ -1373,8 +1406,11 @@ ul, ol {
   border: 1px solid var(--color-bg);
 }
 
+.btn--light {
+  --btn-fill: var(--color-brand);
+}
+
 .btn--light:hover {
-  background-color: var(--color-brand);
   color: #fff;
   border-color: var(--color-brand);
 }
@@ -1385,8 +1421,11 @@ ul, ol {
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
+.btn--outline-light {
+  --btn-fill: #fff;
+}
+
 .btn--outline-light:hover {
-  background-color: #fff;
   color: var(--color-text);
 }
 
@@ -1396,8 +1435,11 @@ ul, ol {
   border-color: var(--color-dark-text);
 }
 
+.section--dark .btn--primary {
+  --btn-fill: var(--color-brand);
+}
+
 .section--dark .btn--primary:hover {
-  background-color: var(--color-brand);
   border-color: var(--color-brand);
   color: #fff;
 }
@@ -1407,8 +1449,11 @@ ul, ol {
   border-color: var(--color-dark-border);
 }
 
+.section--dark .btn--secondary {
+  --btn-fill: var(--color-dark-text);
+}
+
 .section--dark .btn--secondary:hover {
-  background-color: var(--color-dark-text);
   color: var(--color-dark-bg);
 }
 
