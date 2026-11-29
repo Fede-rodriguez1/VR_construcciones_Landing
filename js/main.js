@@ -824,7 +824,7 @@ function initWorksSlider() {
 // A video with data-media (e.g. portrait only) plays just while that matches,
 // and since it uses preload="none" it isn't downloaded otherwise.
 function initHeroVideo() {
-  document.querySelectorAll('.page-hero__bg-video').forEach((video) => {
+  document.querySelectorAll('.page-hero__bg-video, .hero__bg-video').forEach((video) => {
     const query = video.dataset.media ? window.matchMedia(video.dataset.media) : null;
 
     const update = () => {
