@@ -597,7 +597,6 @@ function initLightbox() {
     btn.className = 'lightbox__thumb';
     btn.setAttribute('aria-label', `Foto ${index + 1} de ${items.length}`);
     btn.innerHTML = `<img src="${smallSrc(item)}" alt="" loading="lazy">`;
-    btn.addEventListener('click', () => show(index));
     strip.appendChild(btn);
     return btn;
   }) : [];
@@ -620,9 +619,39 @@ function initLightbox() {
     preload(current - 1);
   }
 
+  // Slide transition between photos: the current one leaves toward one side
+  // and the next comes in from the other. dir: 1 = next, -1 = previous.
+  let swapTimer = null;
+  function go(index, dir) {
+    if (!dir || prefersReducedMotion) {
+      show(index);
+      img.style.transition = '';
+      img.style.transform = '';
+      img.style.opacity = '';
+      return;
+    }
+    clearTimeout(swapTimer);
+    img.style.transition = 'transform 0.2s ease-in, opacity 0.2s ease-in';
+    img.style.transform = `translateX(${-dir * 6}%)`;
+    img.style.opacity = '0';
+    swapTimer = setTimeout(() => {
+      show(index);
+      img.style.transition = 'none';
+      img.style.transform = `translateX(${dir * 6}%)`;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        img.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease-out';
+        img.style.transform = '';
+        img.style.opacity = '';
+      }));
+    }, 200);
+  }
+
   function open(index, from) {
     opener = from || null;
     dialog.showModal();
+    img.style.transition = '';
+    img.style.transform = '';
+    img.style.opacity = '';
     show(index);
     if (lenis) lenis.stop();
   }
@@ -642,9 +671,15 @@ function initLightbox() {
     });
   }
 
+  thumbs.forEach((t, index) => {
+    t.addEventListener('click', () => {
+      if (index !== current) go(index, index > current ? 1 : -1);
+    });
+  });
+
   dialog.querySelector('.lightbox__btn--close').addEventListener('click', () => dialog.close());
-  dialog.querySelector('.lightbox__btn--prev').addEventListener('click', () => show(current - 1));
-  dialog.querySelector('.lightbox__btn--next').addEventListener('click', () => show(current + 1));
+  dialog.querySelector('.lightbox__btn--prev').addEventListener('click', () => go(current - 1, -1));
+  dialog.querySelector('.lightbox__btn--next').addEventListener('click', () => go(current + 1, 1));
 
   // Click on the dark area (outside the photo and buttons) closes it
   dialog.addEventListener('click', (e) => {
@@ -652,8 +687,8 @@ function initLightbox() {
   });
 
   dialog.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') show(current - 1);
-    if (e.key === 'ArrowRight') show(current + 1);
+    if (e.key === 'ArrowLeft') go(current - 1, -1);
+    if (e.key === 'ArrowRight') go(current + 1, 1);
   });
 
   // Swipe on the photo (the thumbnail strip scrolls on its own)
@@ -664,27 +699,59 @@ function initLightbox() {
   }, { passive: true });
   stage.addEventListener('touchend', (e) => {
     const diff = startX - e.changedTouches[0].clientX;
-    if (Math.abs(diff) > 50) show(diff > 0 ? current + 1 : current - 1);
+    if (Math.abs(diff) > 50) go(diff > 0 ? current + 1 : current - 1, diff > 0 ? 1 : -1);
   }, { passive: true });
 
-  // Two-finger horizontal swipe on trackpads. One gesture = one photo:
-  // the trackpad keeps sending events with inertia, so after a change we
-  // wait until the events stop for a moment before accepting another.
-  let wheelSum = 0;
-  let wheelLocked = false;
-  let wheelTimer = null;
+  // Two-finger horizontal swipe on trackpads. The photo follows the fingers;
+  // past a threshold it changes, otherwise it springs back. After a change the
+  // trackpad's inertia is ignored, but a new gesture (deltas growing again
+  // after fading out) is accepted right away.
+  let drag = 0;
+  let locked = false;
+  let lastAbs = 0;
+  let endTimer = null;
+
+  const settle = () => {
+    locked = false;
+    lastAbs = 0;
+    if (drag !== 0) {
+      drag = 0;
+      img.style.transition = 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out';
+      img.style.transform = '';
+      img.style.opacity = '';
+    }
+  };
+
   dialog.addEventListener('wheel', (e) => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     if (e.target.closest('.lightbox__thumbs')) return; // the strip scrolls itself
     e.preventDefault();
-    clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(() => { wheelLocked = false; wheelSum = 0; }, 180);
-    if (wheelLocked) return;
-    wheelSum += e.deltaX;
-    if (Math.abs(wheelSum) > 40) {
-      show(wheelSum > 0 ? current + 1 : current - 1);
-      wheelLocked = true;
-      wheelSum = 0;
+
+    const abs = Math.abs(e.deltaX);
+    clearTimeout(endTimer);
+    endTimer = setTimeout(settle, 140);
+
+    if (locked) {
+      // inertia only fades out, so deltas rising again from a low value = new gesture
+      const newGesture = lastAbs < 6 && abs > lastAbs + 1.5;
+      lastAbs = abs;
+      if (!newGesture) return;
+      locked = false;
+    }
+    lastAbs = abs;
+
+    drag += e.deltaX;
+    if (!prefersReducedMotion) {
+      img.style.transition = 'none';
+      img.style.transform = `translateX(${-drag * 0.5}px)`;
+      img.style.opacity = String(1 - Math.min(Math.abs(drag) / 600, 0.35));
+    }
+
+    if (Math.abs(drag) > 90) {
+      const dir = drag > 0 ? 1 : -1;
+      drag = 0;
+      locked = true;
+      go(current + dir, dir);
     }
   }, { passive: false });
 
