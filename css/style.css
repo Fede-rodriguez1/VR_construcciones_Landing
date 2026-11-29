@@ -2348,6 +2348,8 @@ ul, ol {
   border: 0;
   background: rgba(17, 17, 17, 0.96);
   color: var(--color-dark-text);
+  /* Stops the trackpad swipe from triggering browser back/forward */
+  overscroll-behavior: contain;
 }
 
 .lightbox[open] {

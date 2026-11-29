@@ -667,6 +667,27 @@ function initLightbox() {
     if (Math.abs(diff) > 50) show(diff > 0 ? current + 1 : current - 1);
   }, { passive: true });
 
+  // Two-finger horizontal swipe on trackpads. One gesture = one photo:
+  // the trackpad keeps sending events with inertia, so after a change we
+  // wait until the events stop for a moment before accepting another.
+  let wheelSum = 0;
+  let wheelLocked = false;
+  let wheelTimer = null;
+  dialog.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (e.target.closest('.lightbox__thumbs')) return; // the strip scrolls itself
+    e.preventDefault();
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { wheelLocked = false; wheelSum = 0; }, 180);
+    if (wheelLocked) return;
+    wheelSum += e.deltaX;
+    if (Math.abs(wheelSum) > 40) {
+      show(wheelSum > 0 ? current + 1 : current - 1);
+      wheelLocked = true;
+      wheelSum = 0;
+    }
+  }, { passive: false });
+
   dialog.addEventListener('close', () => {
     if (lenis) lenis.start();
     if (opener) opener.focus();
