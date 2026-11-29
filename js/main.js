@@ -568,48 +568,79 @@ function initBackToTop() {
   });
 }
 
-// --- Gallery "Ver más fotos" ---
-function initGalleryMore() {
-  const btn = document.querySelector('.gallery__more-btn');
-  const gallery = document.querySelector('.gallery');
-  if (!btn || !gallery) return;
-
-  btn.addEventListener('click', () => {
-    gallery.classList.add('is-expanded');
-    btn.setAttribute('aria-expanded', 'true');
-    btn.parentElement.hidden = true;
-    if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
-    // The newly shown photos still need their reveal
-    gallery.querySelectorAll('.gallery__item--extra').forEach((el) => el.classList.add('is-visible'));
-  });
-}
-
 // --- Project Gallery Lightbox ---
+// Full-screen viewer with arrows, keyboard, swipe and a strip of thumbnails.
+// The page shows the first photos; "Ver todas las fotos" opens the viewer.
 function initLightbox() {
   const dialog = document.querySelector('.lightbox');
-  const items = document.querySelectorAll('.gallery__item');
+  const items = [...document.querySelectorAll('.gallery__item')];
   if (!dialog || !items.length || typeof dialog.showModal !== 'function') return;
 
   const img = dialog.querySelector('.lightbox__img');
   const counter = dialog.querySelector('.lightbox__counter');
+  const strip = dialog.querySelector('.lightbox__thumbs');
+  const moreBtn = document.querySelector('.gallery__more-btn');
   let current = 0;
+  let opener = null;
+
+  // Smallest file from each photo's srcset, for the thumbnails
+  const smallSrc = (item) => {
+    const pic = item.querySelector('img');
+    const set = pic && pic.getAttribute('srcset');
+    return set ? set.split(',')[0].trim().split(' ')[0] : item.getAttribute('href');
+  };
+
+  const thumbs = strip ? items.map((item, index) => {
+    const pic = item.querySelector('img');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lightbox__thumb';
+    btn.setAttribute('aria-label', `Foto ${index + 1} de ${items.length}`);
+    btn.innerHTML = `<img src="${smallSrc(item)}" alt="" loading="lazy">`;
+    btn.addEventListener('click', () => show(index));
+    strip.appendChild(btn);
+    return btn;
+  }) : [];
+
+  function preload(index) {
+    const item = items[(index + items.length) % items.length];
+    const next = new Image();
+    next.src = item.getAttribute('href');
+  }
 
   function show(index) {
     current = (index + items.length) % items.length;
-    const thumb = items[current].querySelector('img');
+    const pic = items[current].querySelector('img');
     img.src = items[current].getAttribute('href');
-    img.alt = thumb ? thumb.alt : '';
+    img.alt = pic ? pic.alt : '';
     counter.textContent = `${current + 1} / ${items.length}`;
+    thumbs.forEach((t, i) => t.classList.toggle('is-active', i === current));
+    if (thumbs[current]) thumbs[current].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    preload(current + 1);
+    preload(current - 1);
+  }
+
+  function open(index, from) {
+    opener = from || null;
+    dialog.showModal();
+    show(index);
+    if (lenis) lenis.stop();
   }
 
   items.forEach((item, index) => {
     item.addEventListener('click', (e) => {
       e.preventDefault();
-      show(index);
-      dialog.showModal();
-      if (lenis) lenis.stop();
+      open(index, item);
     });
   });
+
+  // Starts at the first photo that isn't shown on the page
+  if (moreBtn) {
+    moreBtn.addEventListener('click', () => {
+      const firstHidden = items.findIndex((item) => item.classList.contains('gallery__item--extra'));
+      open(firstHidden > -1 ? firstHidden : 0, moreBtn);
+    });
+  }
 
   dialog.querySelector('.lightbox__btn--close').addEventListener('click', () => dialog.close());
   dialog.querySelector('.lightbox__btn--prev').addEventListener('click', () => show(current - 1));
@@ -617,7 +648,7 @@ function initLightbox() {
 
   // Click on the dark area (outside the photo and buttons) closes it
   dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
+    if (e.target === dialog || e.target.classList.contains('lightbox__stage')) dialog.close();
   });
 
   dialog.addEventListener('keydown', (e) => {
@@ -625,19 +656,20 @@ function initLightbox() {
     if (e.key === 'ArrowRight') show(current + 1);
   });
 
-  // Swipe on touch screens
+  // Swipe on the photo (the thumbnail strip scrolls on its own)
   let startX = 0;
-  dialog.addEventListener('touchstart', (e) => {
+  const stage = dialog.querySelector('.lightbox__stage') || dialog;
+  stage.addEventListener('touchstart', (e) => {
     startX = e.touches[0].clientX;
   }, { passive: true });
-  dialog.addEventListener('touchend', (e) => {
+  stage.addEventListener('touchend', (e) => {
     const diff = startX - e.changedTouches[0].clientX;
     if (Math.abs(diff) > 50) show(diff > 0 ? current + 1 : current - 1);
   }, { passive: true });
 
   dialog.addEventListener('close', () => {
     if (lenis) lenis.start();
-    items[current].focus();
+    if (opener) opener.focus();
   });
 }
 
@@ -768,7 +800,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initContactForm();
   initBackToTop();
   initLightbox();
-  initGalleryMore();
   initHeroVideo();
   initWorksSlider();
 });

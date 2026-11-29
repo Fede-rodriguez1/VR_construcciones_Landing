@@ -2326,13 +2326,9 @@ ul, ol {
   filter: brightness(1.06);
 }
 
-/* Long galleries show the first photos and reveal the rest on demand */
+/* Long galleries show the first photos; the rest open in the viewer */
 .gallery__item--extra {
   display: none;
-}
-
-.gallery.is-expanded .gallery__item--extra {
-  display: block;
 }
 
 .gallery__more {
@@ -2356,29 +2352,78 @@ ul, ol {
 
 .lightbox[open] {
   display: grid;
-  place-items: center;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 
 .lightbox::backdrop {
   background: transparent;
 }
 
+.lightbox__stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 5rem calc(var(--padding-x) + 4rem) 1rem;
+}
+
 .lightbox__img {
-  max-width: calc(100vw - 2 * var(--padding-x) - 7rem);
-  max-height: calc(100vh - 8rem);
+  max-width: 100%;
+  /* viewport minus top bar (5rem), stage gap (1rem) and thumbnail strip (~5.5rem) */
+  max-height: calc(100vh - 11.5rem);
+  max-height: calc(100dvh - 11.5rem);
   width: auto;
   height: auto;
   object-fit: contain;
+  border-radius: var(--radius-image);
 }
 
 .lightbox__counter {
   position: absolute;
-  bottom: 2rem;
+  top: 2.4rem;
   left: 50%;
   transform: translateX(-50%);
   font-size: var(--fs-caption);
   letter-spacing: 0.15em;
+  font-variant-numeric: tabular-nums;
   color: var(--color-dark-text-secondary);
+}
+
+.lightbox__thumbs {
+  display: flex;
+  justify-content: safe center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.75rem var(--padding-x) 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-dark-border) transparent;
+}
+
+.lightbox__thumb {
+  flex: 0 0 auto;
+  width: 4.5rem;
+  height: 3.25rem;
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  opacity: 0.45;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: opacity var(--duration-fast) var(--ease-out), outline-color var(--duration-fast) var(--ease-out);
+}
+
+.lightbox__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lightbox__thumb:hover {
+  opacity: 0.8;
+}
+
+.lightbox__thumb.is-active {
+  opacity: 1;
+  outline-color: var(--color-dark-text);
 }
 
 .lightbox__btn {
@@ -2389,6 +2434,7 @@ ul, ol {
   height: 3rem;
   border: 1px solid var(--color-dark-border);
   border-radius: 50%;
+  background-color: rgba(17, 17, 17, 0.55);
   color: var(--color-dark-text);
   transition: border-color var(--duration-fast) var(--ease-out);
 }
@@ -2402,16 +2448,17 @@ ul, ol {
   right: var(--padding-x);
 }
 
+.lightbox__btn--prev,
+.lightbox__btn--next {
+  top: calc(50% - 3rem);
+}
+
 .lightbox__btn--prev {
   left: var(--padding-x);
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 .lightbox__btn--next {
   right: var(--padding-x);
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 /* Contact page Instagram icon */
@@ -2709,20 +2756,31 @@ body:has(.lightbox[open]) .wa-fab {
     aspect-ratio: 4 / 3;
   }
 
+  .lightbox__stage {
+    padding: 4.5rem 0 0.5rem;
+  }
+
   .lightbox__img {
-    max-width: 100vw;
-    max-height: calc(100vh - 10rem);
+    border-radius: 0;
   }
 
   .lightbox__btn--prev,
   .lightbox__btn--next {
-    top: auto;
-    bottom: 1.25rem;
-    transform: none;
+    width: 2.5rem;
+    height: 2.5rem;
   }
 
-  .lightbox__counter {
-    bottom: 2.25rem;
+  .lightbox__btn--prev {
+    left: 0.5rem;
+  }
+
+  .lightbox__btn--next {
+    right: 0.5rem;
+  }
+
+  .lightbox__thumb {
+    width: 3.5rem;
+    height: 2.6rem;
   }
 
   .contact-form,
