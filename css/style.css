@@ -2346,7 +2346,7 @@ ul, ol {
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(17, 17, 17, 0.96);
+  background: var(--color-dark-bg);
   color: var(--color-dark-text);
   /* Stops the trackpad swipe from triggering browser back/forward */
   overscroll-behavior: contain;
@@ -2377,6 +2377,16 @@ ul, ol {
   height: auto;
   object-fit: contain;
   border-radius: var(--radius-image);
+}
+
+.lightbox__logo {
+  position: absolute;
+  top: 2.15rem;
+  left: var(--padding-x);
+  width: clamp(9rem, 7rem + 5vw, 13rem);
+  height: auto;
+  color: #fff;
+  pointer-events: none;
 }
 
 .lightbox__counter {
@@ -2783,6 +2793,16 @@ body:has(.lightbox[open]) .wa-fab {
   .lightbox__thumb {
     width: 3.5rem;
     height: 2.6rem;
+  }
+
+  .lightbox__logo {
+    top: 1.9rem;
+    width: 8rem;
+  }
+
+  .lightbox__counter {
+    top: auto;
+    bottom: 5.6rem;
   }
 
   .contact-form,
