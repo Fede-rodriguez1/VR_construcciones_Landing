@@ -1340,8 +1340,8 @@ ul, ol {
   text-transform: uppercase;
   padding: 1rem 2rem;
   border-radius: 100px;
-  transition: color 0.25s var(--ease-out),
-              border-color 0.25s var(--ease-out);
+  transition: color 0.4s var(--ease-out),
+              border-color 0.4s var(--ease-out);
   white-space: nowrap;
   position: relative;
   isolation: isolate;
@@ -1357,7 +1357,7 @@ ul, ol {
   background-color: var(--btn-fill, transparent);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.9s var(--ease-out);
 }
 
 .btn:hover::before,
@@ -1368,7 +1368,7 @@ ul, ol {
 /* On hover the text changes color once the fill has started covering it */
 .btn:hover,
 .btn:focus-visible {
-  transition-delay: 0.12s;
+  transition-delay: 0.2s;
 }
 
 .btn--primary {
