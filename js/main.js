@@ -819,6 +819,18 @@ function initWorksSlider() {
   section.classList.add('is-ready');
 }
 
+// --- WhatsApp button ---
+// Hidden while the footer is visible, so it doesn't cover the footer content
+function initWhatsAppButton() {
+  const fab = document.querySelector('.wa-fab');
+  const footer = document.querySelector('.footer');
+  if (!fab || !footer || !('IntersectionObserver' in window)) return;
+
+  new IntersectionObserver((entries) => {
+    fab.classList.toggle('is-hidden', entries[0].isIntersecting);
+  }).observe(footer);
+}
+
 // --- Hero Video ---
 // Background videos only play when the user hasn't asked for reduced motion.
 // A video with data-media (e.g. portrait only) plays just while that matches,
@@ -889,5 +901,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initBackToTop();
   initLightbox();
   initHeroVideo();
+  initWhatsAppButton();
   initWorksSlider();
 });

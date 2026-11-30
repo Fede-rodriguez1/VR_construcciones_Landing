@@ -2528,6 +2528,21 @@ ul, ol {
   outline-color: var(--color-brand);
 }
 
+/* Fades out while the footer is on screen (it already shows the WhatsApp) */
+.wa-fab {
+  transition: transform var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out),
+              opacity 0.3s var(--ease-out),
+              visibility 0.3s;
+}
+
+.wa-fab.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.75rem);
+  pointer-events: none;
+}
+
 /* Hidden while the full-screen menu or the photo viewer is open */
 .nav.menu-open ~ .wa-fab,
 body:has(.lightbox[open]) .wa-fab {
