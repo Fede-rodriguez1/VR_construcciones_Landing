@@ -2766,6 +2766,11 @@ body:has(.lightbox[open]) .wa-fab {
     padding-bottom: 2rem;
   }
 
+  /* Wide banner photos: 4:3 on phones so the image reads instead of a thin strip */
+  .full-image:not(.contact-map) {
+    aspect-ratio: 4 / 3;
+  }
+
   /* Tighter vertical rhythm on phones */
   :root {
     --section-padding-y: 3rem;
