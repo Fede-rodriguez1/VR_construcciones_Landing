@@ -2756,6 +2756,16 @@ body:has(.lightbox[open]) .wa-fab {
     display: none;
   }
 
+  /* Inner page heroes: 62% of the visible screen, so the start of the
+     content peeks below and the page reads as scrollable */
+  .page-hero,
+  .page-hero--tall {
+    min-height: 62vh;
+    min-height: 62svh;
+    padding-top: 6rem;
+    padding-bottom: 2rem;
+  }
+
   /* Tighter vertical rhythm on phones */
   :root {
     --section-padding-y: 3rem;
