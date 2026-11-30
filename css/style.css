@@ -124,6 +124,10 @@ a {
   transition: color var(--duration-fast) var(--ease-out);
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -2750,6 +2754,19 @@ body:has(.lightbox[open]) .wa-fab {
 
   .service-item__arrow {
     display: none;
+  }
+
+  /* Tighter vertical rhythm on phones */
+  :root {
+    --section-padding-y: 3rem;
+    --section-padding-sm: 2rem;
+  }
+
+  /* Two light sections in a row would add both paddings: keep only one.
+     Dark sections keep theirs, since the color change already separates them. */
+  .section:not(.section--dark):not([hidden]) + .section:not(.section--dark),
+  .section:not(.section--dark):not([hidden]) + dialog + .section:not(.section--dark) {
+    padding-top: 0;
   }
 
   /* Two columns on phones: brand on top, then Navegación | Contacto+Horario,
