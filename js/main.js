@@ -85,12 +85,21 @@ function initLoader() {
   const markFoot = loader.querySelector('.loader__mark-foot');
   const word = loader.querySelector('.loader__word');
 
+  // The hero starts animating while the loader fades out, so the headline
+  // is on screen sooner (it is what Google times as the main content)
+  let heroStarted = false;
+  const startHero = () => {
+    if (heroStarted) return;
+    heroStarted = true;
+    initHeroAnimation();
+  };
+
   const tl = gsap.timeline({
     onComplete: () => {
       loader.classList.add('is-hidden');
       document.body.style.overflow = '';
       initAnimations();
-      initHeroAnimation();
+      startHero();
     }
   });
 
@@ -104,18 +113,18 @@ function initLoader() {
   tl.to(logo, {
     opacity: 1,
     y: 0,
-    duration: 0.6,
+    duration: 0.4,
     ease: 'power3.out'
   })
   .to(counter, {
     opacity: 1,
-    duration: 0.4,
+    duration: 0.3,
     ease: 'power2.out'
-  }, '-=0.3')
-  .addLabel('load', '-=0.2')
+  }, '-=0.2')
+  .addLabel('load', '-=0.15')
   .to(barInner, {
     width: '100%',
-    duration: 2,
+    duration: 1.1,
     ease: 'power2.inOut',
     onUpdate: function() {
       const progress = Math.round(this.progress() * 100);
@@ -124,22 +133,26 @@ function initLoader() {
   }, 'load');
 
   if (wipe) {
-    tl.to(wipe, { attr: { width: 80 }, duration: 1.1, ease: 'power2.inOut' }, 'load');
+    tl.to(wipe, { attr: { width: 80 }, duration: 0.6, ease: 'power2.inOut' }, 'load');
   }
   if (markFoot) {
-    tl.to(markFoot, { y: 0, opacity: 1, duration: 0.6, ease: 'back.out(2)' }, 'load+=1');
+    tl.to(markFoot, { y: 0, opacity: 1, duration: 0.45, ease: 'back.out(2)' }, 'load+=0.5');
   }
   if (word) {
-    tl.to(word, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, 'load+=1.25');
+    tl.to(word, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, 'load+=0.65');
   }
 
   tl.to([logo, counter, barInner.parentElement], {
     opacity: 0,
     y: -20,
-    duration: 0.5,
-    stagger: 0.05,
+    duration: 0.4,
+    stagger: 0.04,
     ease: 'power2.in'
-  }, 'load+=2.3');
+  }, 'load+=1.25');
+
+  // Fade the overlay itself so the hero shows through as it starts
+  tl.call(startHero, null, 'load+=1.35');
+  tl.to(loader, { opacity: 0, duration: 0.4, ease: 'power2.out' }, 'load+=1.35');
 }
 
 // --- Hero Animation ---
@@ -153,7 +166,7 @@ function initHeroAnimation() {
   const description = hero.querySelector('.hero__description');
   const scroll = hero.querySelector('.hero__scroll');
 
-  const tl = gsap.timeline({ delay: 0.2 });
+  const tl = gsap.timeline();
 
   if (bgImage) {
     tl.to(bgImage, {
@@ -164,15 +177,15 @@ function initHeroAnimation() {
   }
 
   if (label) {
-    tl.fromTo(label, WIPE_FROM, { ...WIPE_TO, duration: 0.9 }, 0.5);
+    tl.fromTo(label, WIPE_FROM, { ...WIPE_TO, duration: 0.8 }, 0.2);
   }
 
   if (lineInners.length) {
-    tl.fromTo(lineInners, WIPE_FROM, { ...WIPE_TO, duration: 1.1, stagger: 0.15 }, 0.6);
+    tl.fromTo(lineInners, WIPE_FROM, { ...WIPE_TO, duration: 1, stagger: 0.12 }, 0.3);
   }
 
   if (description) {
-    tl.fromTo(description, WIPE_FROM, { ...WIPE_TO, duration: 1 }, 1.2);
+    tl.fromTo(description, WIPE_FROM, { ...WIPE_TO, duration: 0.9 }, 0.6);
   }
 
   if (scroll) {
