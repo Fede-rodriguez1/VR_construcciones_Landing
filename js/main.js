@@ -325,8 +325,16 @@ function initNavigation() {
   if (!nav) return;
 
   // Scroll behavior
+  // iOS ≤18 Safari colors the status bar from theme-color: keep it in step
+  // with the header (dark over the photo hero, beige once scrolled)
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const onLight = nav.classList.contains('nav--on-light');
   const updateNavState = () => {
-    nav.classList.toggle('nav--scrolled', window.scrollY > 100);
+    const scrolled = window.scrollY > 100;
+    nav.classList.toggle('nav--scrolled', scrolled);
+    if (themeMeta && !nav.classList.contains('menu-open')) {
+      themeMeta.content = scrolled || onLight ? '#F5F2EC' : '#111111';
+    }
   };
   window.addEventListener('scroll', updateNavState, { passive: true });
   updateNavState();
@@ -360,6 +368,7 @@ function initNavigation() {
 
     function openMenu() {
       nav.classList.add('menu-open');
+      if (themeMeta) themeMeta.content = '#111111';
       menuOverlay.classList.add('is-open');
       menuBtn.setAttribute('aria-expanded', 'true');
       menuBtn.setAttribute('aria-label', 'Cerrar menú');
@@ -383,6 +392,7 @@ function initNavigation() {
 
     function closeMenu() {
       nav.classList.remove('menu-open');
+      updateNavState();
       menuBtn.setAttribute('aria-expanded', 'false');
       menuBtn.setAttribute('aria-label', 'Abrir menú');
 

@@ -72,6 +72,8 @@
 }
 
 html {
+  /* iOS 26 Safari tints the status bar from the page/fixed-header colors */
+  background-color: var(--color-bg);
   -webkit-text-size-adjust: 100%;
   -ms-text-size-adjust: 100%;
   scroll-behavior: auto; /* Lenis handles smooth scroll */
@@ -380,6 +382,9 @@ ul, ol {
 .nav--on-light::before,
 .nav.menu-open::before {
   opacity: 0;
+  /* Drop the gradient too: iOS 26 Safari samples it for the status bar
+     even at opacity 0, which left a grey band over the beige header */
+  background: none;
 }
 
 /* Pages without a photo hero start with dark text */
@@ -391,7 +396,8 @@ ul, ol {
 
 .nav--scrolled {
   padding: 1rem var(--padding-x);
-  background-color: rgba(245, 242, 236, 0.95);
+  /* Opaque so iOS Safari extends the same beige behind the status bar */
+  background-color: var(--color-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--color-border);
