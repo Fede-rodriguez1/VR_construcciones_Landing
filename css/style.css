@@ -72,8 +72,6 @@
 }
 
 html {
-  /* iOS 26 Safari tints the status bar from the page/fixed-header colors */
-  background-color: var(--color-bg);
   -webkit-text-size-adjust: 100%;
   -ms-text-size-adjust: 100%;
   scroll-behavior: auto; /* Lenis handles smooth scroll */
