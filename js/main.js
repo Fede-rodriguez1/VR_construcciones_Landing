@@ -325,9 +325,10 @@ function initNavigation() {
   if (!nav) return;
 
   // Scroll behavior
-  // iOS ≤18 Safari colors the status bar from theme-color: keep it in step
-  // with the header (dark over the photo hero, beige once scrolled)
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  // iPhone only: iOS ≤18 Safari colors the status bar from theme-color,
+  // keep it in step with the header (dark over the hero, beige scrolled)
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const themeMeta = isIOS ? document.querySelector('meta[name="theme-color"]') : null;
   const onLight = nav.classList.contains('nav--on-light');
   const updateNavState = () => {
     const scrolled = window.scrollY > 100;

@@ -380,9 +380,6 @@ ul, ol {
 .nav--on-light::before,
 .nav.menu-open::before {
   opacity: 0;
-  /* Drop the gradient too: iOS 26 Safari samples it for the status bar
-     even at opacity 0, which left a grey band over the beige header */
-  background: none;
 }
 
 /* Pages without a photo hero start with dark text */
@@ -394,8 +391,7 @@ ul, ol {
 
 .nav--scrolled {
   padding: 1rem var(--padding-x);
-  /* Opaque so iOS Safari extends the same beige behind the status bar */
-  background-color: var(--color-bg);
+  background-color: rgba(245, 242, 236, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--color-border);
@@ -3152,5 +3148,21 @@ body:has(.lightbox[open]) .wa-fab {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* --- iPhone (Safari iOS): status bar continues the header color ---
+   iOS 26 Safari tints the strip behind the clock/Dynamic Island from the
+   fixed header, including its gradient even at opacity 0 (grey band).
+   Scoped to iOS so desktop and Android look exactly as before. */
+@supports (-webkit-touch-callout: none) {
+  .nav--scrolled::before,
+  .nav--on-light::before,
+  .nav.menu-open::before {
+    background: none;
+  }
+
+  .nav--scrolled {
+    background-color: var(--color-bg);
   }
 }
