@@ -330,13 +330,37 @@ function initNavigation() {
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const themeMeta = isIOS ? document.querySelector('meta[name="theme-color"]') : null;
   const onLight = nav.classList.contains('nav--on-light');
+
+  // iOS 26 Safari ignores theme-color and tints from a fixed strip at the
+  // top (see .ios-tint in the CSS); it caches the color, so force a resample
+  let tintStrip = null;
+  let tintColor = '';
+  if (isIOS) {
+    tintStrip = document.createElement('div');
+    tintStrip.className = 'ios-tint';
+    tintStrip.setAttribute('aria-hidden', 'true');
+    document.body.prepend(tintStrip);
+  }
+  const setTint = (color) => {
+    if (themeMeta) themeMeta.content = color;
+    if (!tintStrip || color === tintColor) return;
+    tintColor = color;
+    document.documentElement.style.setProperty('--ios-tint', color);
+    const root = document.documentElement;
+    root.setAttribute('data-ios-tint-refresh', '');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      root.removeAttribute('data-ios-tint-refresh');
+    }));
+  };
+
   const updateNavState = () => {
     const scrolled = window.scrollY > 100;
     nav.classList.toggle('nav--scrolled', scrolled);
-    if (themeMeta && !nav.classList.contains('menu-open')) {
-      themeMeta.content = scrolled || onLight ? '#F5F2EC' : '#111111';
+    if (isIOS && !nav.classList.contains('menu-open')) {
+      setTint(scrolled || onLight ? '#F5F2EC' : '#111111');
     }
   };
+  window.addEventListener('pageshow', () => { tintColor = ''; updateNavState(); });
   window.addEventListener('scroll', updateNavState, { passive: true });
   updateNavState();
 
@@ -369,7 +393,7 @@ function initNavigation() {
 
     function openMenu() {
       nav.classList.add('menu-open');
-      if (themeMeta) themeMeta.content = '#111111';
+      if (isIOS) setTint('#111111');
       menuOverlay.classList.add('is-open');
       menuBtn.setAttribute('aria-expanded', 'true');
       menuBtn.setAttribute('aria-label', 'Cerrar menú');

@@ -3165,4 +3165,29 @@ body:has(.lightbox[open]) .wa-fab {
   .nav--scrolled {
     background-color: var(--color-bg);
   }
+
+  /* Invisible strip Safari reads the status-bar tint from. It only trusts a
+     plain opaque background-color (no gradient, no backdrop-filter), and
+     caches it: JS swaps the color by state and nudges the height so Safari
+     samples again. background-clip:text keeps it from painting anything. */
+  .ios-tint {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 12px;
+    z-index: 2147483647;
+    pointer-events: none;
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    transition: none;
+    background-color: var(--ios-tint, #111111);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  html[data-ios-tint-refresh] .ios-tint {
+    height: 13px;
+  }
 }
