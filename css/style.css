@@ -261,7 +261,7 @@ ul, ol {
 
 /* Obras: menos aire entre la portada y el primer texto */
 .section--after-hero {
-  padding-top: var(--section-padding-sm);
+  padding-top: 25px;
 }
 
 .section--dark {
