@@ -936,6 +936,37 @@ function initPageHero() {
   }
 }
 
+// --- Entrada a una obra desde el carrusel de Proyectos ---
+// La tarjeta tocada toma el nombre "obra", el mismo que la portada de la página
+// de la obra (CSS), y el navegador anima una hacia la otra. Cualquier otra
+// navegación se saltea, así el resto de la web sigue cambiando de página como antes.
+function initObraTransition() {
+  if (!('onpageswap' in window)) return;
+  const cards = document.querySelectorAll('.works__card');
+  let fromCard = false;
+
+  cards.forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (prefersReducedMotion || e.defaultPrevented || e.button !== 0 ||
+          e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      cards.forEach((c) => { c.style.viewTransitionName = ''; });
+      card.style.viewTransitionName = 'obra';
+      fromCard = true;
+    });
+  });
+
+  window.addEventListener('pageswap', (e) => {
+    if (e.viewTransition && !fromCard) e.viewTransition.skipTransition();
+  });
+
+  // Volver con el botón atrás restaura la página tal cual: limpiar la marca
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    fromCard = false;
+    cards.forEach((c) => { c.style.viewTransitionName = ''; });
+  });
+}
+
 // --- Initialize Everything ---
 document.addEventListener('DOMContentLoaded', () => {
   if (animate) {
@@ -951,4 +982,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroVideo();
   initWhatsAppButton();
   initWorksSlider();
+  initObraTransition();
 });

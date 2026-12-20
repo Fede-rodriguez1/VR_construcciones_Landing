@@ -3156,6 +3156,37 @@ body:has(.lightbox[open]) .wa-fab {
   }
 }
 
+/* --- Entrada a una obra: la foto del carrusel de Proyectos se expande hasta
+   ser la portada de la obra. Solo pasa al tocar una tarjeta del carrusel: el
+   resto de las navegaciones se saltea en main.js (initObraTransition). En
+   navegadores sin transiciones entre páginas se entra como siempre. --- */
+@view-transition { navigation: auto; }
+.page-hero--obra .page-hero__bg { view-transition-name: obra; }
+::view-transition-group(obra) {
+  animation-duration: 0.9s;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+}
+::view-transition-old(obra),
+::view-transition-new(obra) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(obra) { animation: vt-obra-out 0.45s ease both; }
+::view-transition-new(obra) { animation: vt-obra-in 0.55s ease 0.15s both; }
+/* Detrás, oscuro como la página de Proyectos: la página vieja se apaga, la foto
+   crece sobre el oscuro y la obra aparece cuando la foto ya llegó. El menú,
+   igual en las dos páginas, queda quieto. */
+::view-transition { background: #111111; }
+.nav { view-transition-name: nav; }
+::view-transition-old(root) { animation: vt-obra-out 0.35s ease both; }
+::view-transition-new(root) { animation: vt-obra-in 0.45s ease 0.5s both; }
+@keyframes vt-obra-out { to { opacity: 0; } }
+@keyframes vt-obra-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
 /* --- iPhone (Safari iOS): status bar continues the header color ---
    iOS 26 Safari tints the strip behind the clock/Dynamic Island from the
    fixed header, including its gradient even at opacity 0 (grey band).
