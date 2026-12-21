@@ -3160,7 +3160,8 @@ body:has(.lightbox[open]) .wa-fab {
    ser la portada de la obra. Solo pasa al tocar una tarjeta del carrusel: el
    resto de las navegaciones se saltea en main.js (initObraTransition). En
    navegadores sin transiciones entre páginas se entra como siempre. --- */
-@view-transition { navigation: auto; }
+/* El permiso (@view-transition) va en un <style> en el <head> de projects.html
+   y de cada obra: desde la hoja externa Chrome a veces no lo veía a tiempo. */
 .page-hero--obra .page-hero__bg { view-transition-name: obra; }
 ::view-transition-group(obra) {
   animation-duration: 0.9s;
@@ -3183,9 +3184,6 @@ body:has(.lightbox[open]) .wa-fab {
 ::view-transition-new(root) { animation: vt-obra-in 0.45s ease 0.5s both; }
 @keyframes vt-obra-out { to { opacity: 0; } }
 @keyframes vt-obra-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-}
 
 /* --- iPhone (Safari iOS): status bar continues the header color ---
    iOS 26 Safari tints the strip behind the clock/Dynamic Island from the
