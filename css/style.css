@@ -2402,7 +2402,8 @@ ul, ol {
   padding: 5rem calc(var(--padding-x) + 4rem) 1rem;
 }
 
-.lightbox__img {
+.lightbox__img,
+.lightbox__video {
   max-width: 100%;
   /* viewport minus top bar (5rem), stage gap (1rem) and thumbnail strip (~5.5rem) */
   max-height: calc(100vh - 11.5rem);
@@ -2411,6 +2412,49 @@ ul, ol {
   height: auto;
   object-fit: contain;
   border-radius: var(--radius-image);
+}
+
+.lightbox__video {
+  background: #000;
+}
+
+.lightbox__img[hidden],
+.lightbox__video[hidden] {
+  display: none;
+}
+
+/* Drone videos in the gallery: play badge on the poster and the thumbnail */
+.gallery__item--video {
+  position: relative;
+}
+
+.gallery__play,
+.lightbox__thumb--video::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.5v13l11-6.5z'/%3E%3C/svg%3E") 55% 50% / 45% no-repeat;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.gallery__play {
+  width: 4.5rem;
+  height: 4.5rem;
+  z-index: 1;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.lightbox__thumb--video {
+  position: relative;
+}
+
+.lightbox__thumb--video::after {
+  content: '';
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .lightbox__logo {
@@ -3050,7 +3094,8 @@ body:has(.lightbox[open]) .wa-fab {
     padding: 4.5rem 0 0.5rem;
   }
 
-  .lightbox__img {
+  .lightbox__img,
+  .lightbox__video {
     border-radius: 0;
   }
 

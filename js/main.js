@@ -625,6 +625,20 @@ function initLightbox() {
   if (!dialog || !items.length || typeof dialog.showModal !== 'function') return;
 
   const img = dialog.querySelector('.lightbox__img');
+  // Gallery videos play in a <video> that takes the photo's place
+  let vid = dialog.querySelector('.lightbox__video');
+  if (!vid && items.some((item) => item.hasAttribute('data-video'))) {
+    vid = document.createElement('video');
+    vid.className = 'lightbox__video';
+    vid.controls = true;
+    vid.muted = true; // the drone clips have no sound; muted lets them start on their own
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.preload = 'none';
+    vid.hidden = true;
+    img.after(vid);
+  }
+  let media = img; // what is on screen: the photo or the video
   const counter = dialog.querySelector('.lightbox__counter');
   const strip = dialog.querySelector('.lightbox__thumbs');
   const moreBtn = document.querySelector('.gallery__more-btn');
@@ -642,8 +656,9 @@ function initLightbox() {
     const pic = item.querySelector('img');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'lightbox__thumb';
-    btn.setAttribute('aria-label', `Foto ${index + 1} de ${items.length}`);
+    const isVideo = item.hasAttribute('data-video');
+    btn.className = isVideo ? 'lightbox__thumb lightbox__thumb--video' : 'lightbox__thumb';
+    btn.setAttribute('aria-label', `${isVideo ? 'Video' : 'Foto'} ${index + 1} de ${items.length}`);
     btn.innerHTML = `<img src="${smallSrc(item)}" alt="" loading="lazy">`;
     strip.appendChild(btn);
     return btn;
@@ -651,15 +666,42 @@ function initLightbox() {
 
   function preload(index) {
     const item = items[(index + items.length) % items.length];
+    if (item.hasAttribute('data-video')) return;
     const next = new Image();
     next.src = item.getAttribute('href');
   }
 
   function show(index) {
     current = (index + items.length) % items.length;
-    const pic = items[current].querySelector('img');
-    img.src = items[current].getAttribute('href');
-    img.alt = pic ? pic.alt : '';
+    const item = items[current];
+    const pic = item.querySelector('img');
+    const isVideo = item.hasAttribute('data-video');
+    [img, vid].forEach((el) => {
+      if (!el) return;
+      el.style.transition = '';
+      el.style.transform = '';
+      el.style.opacity = '';
+    });
+    if (vid) {
+      vid.pause();
+      vid.hidden = !isVideo;
+    }
+    img.hidden = isVideo;
+    if (isVideo) {
+      vid.poster = pic ? (pic.currentSrc || pic.src) : '';
+      vid.src = item.getAttribute('href');
+      vid.setAttribute('aria-label', pic ? pic.alt : 'Video');
+      vid.play().catch(() => {});
+      media = vid;
+    } else {
+      if (vid && vid.getAttribute('src')) {
+        vid.removeAttribute('src');
+        vid.load();
+      }
+      img.src = item.getAttribute('href');
+      img.alt = pic ? pic.alt : '';
+      media = img;
+    }
     counter.textContent = `${current + 1} / ${items.length}`;
     thumbs.forEach((t, i) => t.classList.toggle('is-active', i === current));
     if (thumbs[current]) thumbs[current].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -673,23 +715,23 @@ function initLightbox() {
   function go(index, dir) {
     if (!dir || prefersReducedMotion) {
       show(index);
-      img.style.transition = '';
-      img.style.transform = '';
-      img.style.opacity = '';
+      media.style.transition = '';
+      media.style.transform = '';
+      media.style.opacity = '';
       return;
     }
     clearTimeout(swapTimer);
-    img.style.transition = 'transform 0.2s ease-in, opacity 0.2s ease-in';
-    img.style.transform = `translateX(${-dir * 6}%)`;
-    img.style.opacity = '0';
+    media.style.transition = 'transform 0.2s ease-in, opacity 0.2s ease-in';
+    media.style.transform = `translateX(${-dir * 6}%)`;
+    media.style.opacity = '0';
     swapTimer = setTimeout(() => {
       show(index);
-      img.style.transition = 'none';
-      img.style.transform = `translateX(${dir * 6}%)`;
+      media.style.transition = 'none';
+      media.style.transform = `translateX(${dir * 6}%)`;
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        img.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease-out';
-        img.style.transform = '';
-        img.style.opacity = '';
+        media.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease-out';
+        media.style.transform = '';
+        media.style.opacity = '';
       }));
     }, 200);
   }
@@ -764,9 +806,9 @@ function initLightbox() {
     lastAbs = 0;
     if (drag !== 0) {
       drag = 0;
-      img.style.transition = 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out';
-      img.style.transform = '';
-      img.style.opacity = '';
+      media.style.transition = 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease-out';
+      media.style.transform = '';
+      media.style.opacity = '';
     }
   };
 
@@ -790,9 +832,9 @@ function initLightbox() {
 
     drag += e.deltaX;
     if (!prefersReducedMotion) {
-      img.style.transition = 'none';
-      img.style.transform = `translateX(${-drag * 0.5}px)`;
-      img.style.opacity = String(1 - Math.min(Math.abs(drag) / 600, 0.35));
+      media.style.transition = 'none';
+      media.style.transform = `translateX(${-drag * 0.5}px)`;
+      media.style.opacity = String(1 - Math.min(Math.abs(drag) / 600, 0.35));
     }
 
     if (Math.abs(drag) > 90) {
@@ -804,6 +846,7 @@ function initLightbox() {
   }, { passive: false });
 
   dialog.addEventListener('close', () => {
+    if (vid) vid.pause();
     if (lenis) lenis.start();
     if (opener) opener.focus();
   });
