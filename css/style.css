@@ -3164,7 +3164,7 @@ body:has(.lightbox[open]) .wa-fab {
    y de cada obra: desde la hoja externa Chrome a veces no lo veía a tiempo. */
 .page-hero--obra .page-hero__bg { view-transition-name: obra; }
 ::view-transition-group(obra) {
-  animation-duration: 0.9s;
+  animation-duration: 1.4s;
   animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
 }
 ::view-transition-old(obra),
@@ -3173,15 +3173,15 @@ body:has(.lightbox[open]) .wa-fab {
   height: 100%;
   object-fit: cover;
 }
-::view-transition-old(obra) { animation: vt-obra-out 0.45s ease both; }
-::view-transition-new(obra) { animation: vt-obra-in 0.55s ease 0.15s both; }
+::view-transition-old(obra) { animation: vt-obra-out 0.7s ease both; }
+::view-transition-new(obra) { animation: vt-obra-in 0.8s ease 0.25s both; }
 /* Detrás, oscuro como la página de Proyectos: la página vieja se apaga, la foto
    crece sobre el oscuro y la obra aparece cuando la foto ya llegó. El menú,
    igual en las dos páginas, queda quieto. */
 ::view-transition { background: #111111; }
 .nav { view-transition-name: nav; }
-::view-transition-old(root) { animation: vt-obra-out 0.35s ease both; }
-::view-transition-new(root) { animation: vt-obra-in 0.45s ease 0.5s both; }
+::view-transition-old(root) { animation: vt-obra-out 0.5s ease both; }
+::view-transition-new(root) { animation: vt-obra-in 0.6s ease 0.8s both; }
 @keyframes vt-obra-out { to { opacity: 0; } }
 @keyframes vt-obra-in { from { opacity: 0; } }
 
