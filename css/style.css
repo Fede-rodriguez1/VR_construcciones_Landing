@@ -463,7 +463,9 @@ ul, ol {
 }
 
 .nav__menu-btn-line {
-  height: 1.5px;
+  /* whole pixels: at 1.5px each line landed on a different subpixel and the
+     middle one looked thicker */
+  height: 2px;
   background-color: currentColor;
   transition: transform var(--duration-fast) var(--ease-out),
               opacity var(--duration-fast) var(--ease-out);
@@ -471,7 +473,7 @@ ul, ol {
 }
 
 /* Classic three-line icon that turns into an X when the menu opens.
-   Lines are 1.5px tall with a 5px gap, so each one sits 6.5px from the next. */
+   Lines are 2px tall with a 5px gap, so each one sits 7px from the next. */
 .nav__menu-btn-line {
   width: 100%;
 }
@@ -490,7 +492,7 @@ ul, ol {
 }
 
 .nav.menu-open .nav__menu-btn-line:nth-child(1) {
-  transform: translateY(6.5px) rotate(45deg);
+  transform: translateY(7px) rotate(45deg);
 }
 
 .nav.menu-open .nav__menu-btn-line:nth-child(2) {
@@ -498,7 +500,7 @@ ul, ol {
 }
 
 .nav.menu-open .nav__menu-btn-line:nth-child(3) {
-  transform: translateY(-6.5px) rotate(-45deg);
+  transform: translateY(-7px) rotate(-45deg);
 }
 
 .nav.menu-open {
