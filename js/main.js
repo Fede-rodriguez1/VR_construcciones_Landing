@@ -618,7 +618,8 @@ function initBackToTop() {
 
 // --- Project Gallery Lightbox ---
 // Full-screen viewer with arrows, keyboard, swipe and a strip of thumbnails.
-// The page shows the first photos; "Ver todas las fotos" opens the viewer.
+// The page shows the first photos; "Ver galería completa" opens the viewer,
+// which also plays the drone videos (gallery items with data-video).
 function initLightbox() {
   const dialog = document.querySelector('.lightbox');
   const items = [...document.querySelectorAll('.gallery__item')];
