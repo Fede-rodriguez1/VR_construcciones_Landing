@@ -2423,6 +2423,71 @@ ul, ol {
   display: none;
 }
 
+/* Video loading: the VR mark fills from the bottom, over the poster */
+.lightbox__stage {
+  position: relative;
+}
+
+.lightbox__loader {
+  position: absolute;
+  /* the stage has 5rem of padding on top and 1rem below: this is the photo's center */
+  top: calc(50% + 2rem);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.lightbox__loader[hidden] {
+  display: none;
+}
+
+.lightbox__loader-mark {
+  position: relative;
+  width: 2.6rem;
+}
+
+.lightbox__loader-mark span {
+  display: block;
+  color: var(--color-dark-text);
+}
+
+.lightbox__loader svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lightbox__loader-base {
+  opacity: 0.25;
+}
+
+.lightbox__loader-fill {
+  position: absolute;
+  inset: 0;
+  animation: lightbox-mark-fill 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes lightbox-mark-fill {
+  0% { clip-path: inset(100% 0 0 0); }
+  55% { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox__loader-fill {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
 /* Drone videos in the gallery: play badge on the poster and the thumbnail */
 .gallery__item--video {
   position: relative;
